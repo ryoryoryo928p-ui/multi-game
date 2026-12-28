@@ -1,10 +1,18 @@
 // 通信。部屋をつくった人のスマホが親になり、他の人は親へ直接つなぐ（WebRTC）。
 // サーバーは最初に相手を見つけるときだけ、PeerJS の無料の公開サーバーを使う。
-import { addPlayer, cleanInput, snapshot, step } from './world.js';
+import { addPlayer, cleanInput, createWorld, dash, snapshot, startRound, step } from './world.js?v=2';
 
-const PREFIX = 'maro-multi-game-v1-';
+const PREFIX = 'maro-multi-game-v2-';
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 0/O, 1/I は見まちがえるので抜く
-const TICK = 50, QUIET_LIMIT = 15000, JOIN_LIMIT = 20000;
+const TICK = 33, QUIET_LIMIT = 15000, JOIN_LIMIT = 20000;
+
+// 別のタブを見ていてもゲームが止まらないように、時計は Worker で動かす
+function ticker(fn) {
+  const url = URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${TICK})`], { type: 'text/javascript' }));
+  const worker = new Worker(url);
+  worker.onmessage = fn;
+  return () => { worker.terminate(); URL.revokeObjectURL(url); };
+}
 
 export const cleanCode = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 
@@ -20,17 +28,17 @@ const TEXT = {
 const explain = type => TEXT[type] || '通信できませんでした。電波を確かめて、もう一度試してください';
 
 export function host(name, { onReady, onState, onEnd }) {
-  const world = new Map(), conns = new Map();
-  let peer, timer, code, tries = 0, closed = false;
+  const world = createWorld(), conns = new Map();
+  let peer, stopTicker, code, tries = 0, closed = false;
   let last = performance.now();
 
   const drop = id => {
     const c = conns.get(id);
-    conns.delete(id); world.delete(id);
+    conns.delete(id); world.players.delete(id);
     c?.conn.close();
   };
   const end = type => { if (!closed) { stop(); onEnd(explain(type)); } };
-  function stop() { closed = true; clearInterval(timer); peer?.destroy(); }
+  function stop() { closed = true; stopTicker?.(); peer?.destroy(); }
 
   function tick() {
     const now = performance.now();
@@ -42,9 +50,9 @@ export function host(name, { onReady, onState, onEnd }) {
       if (paused) c.seen = now;
       else if (now - c.seen > QUIET_LIMIT) drop(id);
     }
-    const players = snapshot(world);
-    for (const { conn } of conns.values()) if (conn.open) conn.send({ t: 'state', players });
-    onState(players);
+    const state = snapshot(world);
+    for (const { conn } of conns.values()) if (conn.open) conn.send({ t: 'state', state });
+    onState(state);
   }
 
   function accept(conn) {
@@ -61,7 +69,8 @@ export function host(name, { onReady, onState, onEnd }) {
         conn.send({ t: 'welcome', id: conn.peer });
       } else if (c.conn === conn) {
         c.seen = performance.now();
-        if (m?.t === 'input') world.get(conn.peer).input = cleanInput(m);
+        if (m?.t === 'input') world.players.get(conn.peer).input = cleanInput(m);
+        else if (m?.t === 'dash') dash(world, world.players.get(conn.peer));
       }
     });
     conn.on('close', () => { if (conns.get(conn.peer)?.conn === conn) drop(conn.peer); });
@@ -72,9 +81,9 @@ export function host(name, { onReady, onState, onEnd }) {
     code = randomCode();
     peer = new Peer(PREFIX + code);
     peer.on('open', id => {
-      if (world.size) return; // 再接続
+      if (world.players.size) return; // 再接続
       addPlayer(world, id, name);
-      timer = setInterval(tick, TICK);
+      stopTicker = ticker(tick);
       onReady({ code, id });
     });
     peer.on('connection', accept);
@@ -82,23 +91,27 @@ export function host(name, { onReady, onState, onEnd }) {
     peer.on('disconnected', () => setTimeout(() => { if (!closed && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 3000));
     peer.on('error', e => {
       if (closed) return;
-      if (e.type === 'unavailable-id' && !world.size && ++tries < 5) { peer.destroy(); open(); }
-      else if (!world.size) end(e.type);
+      if (e.type === 'unavailable-id' && !world.players.size && ++tries < 5) { peer.destroy(); open(); }
+      else if (!world.players.size) end(e.type);
     });
   }
   open();
   return {
-    input(v) { const me = world.get(peer.id); if (me) me.input = cleanInput(v); },
+    isHost: true,
+    input(v) { const me = world.players.get(peer.id); if (me) me.input = cleanInput(v); },
+    dash() { dash(world, world.players.get(peer.id)); },
+    start() { startRound(world); },
+    setCpu(on) { world.cpu = on; },
     stop,
   };
 }
 
 export function join(code, name, { onReady, onState, onEnd }) {
-  let conn, id, closed = false, timer, lastState = 0, dir = { x: 0, y: 0 };
+  let conn, id, closed = false, stopTicker, lastState = 0, dir = { x: 0, y: 0 };
   const peer = new Peer();
   const giveUp = setTimeout(() => end('timeout'), JOIN_LIMIT);
   const end = type => { if (!closed) { stop(); onEnd(explain(type)); } };
-  function stop() { closed = true; clearTimeout(giveUp); clearInterval(timer); peer.destroy(); }
+  function stop() { closed = true; clearTimeout(giveUp); stopTicker?.(); peer.destroy(); }
 
   peer.on('open', () => {
     if (conn) return;
@@ -111,19 +124,24 @@ export function join(code, name, { onReady, onState, onEnd }) {
         id = m.id; lastState = performance.now();
         clearTimeout(giveUp);
         let lastTick = performance.now();
-        timer = setInterval(() => {
+        stopTicker = ticker(() => {
           const now = performance.now();
           if (now - lastTick > 1000) lastState = now;
           lastTick = now;
           if (now - lastState > QUIET_LIMIT) end('host-lost');
           else if (conn.open) conn.send({ t: 'input', ...dir });
-        }, TICK);
+        });
         onReady({ code, id });
-      } else if (m?.t === 'state' && id) { lastState = performance.now(); onState(m.players); }
+      } else if (m?.t === 'state' && id) { lastState = performance.now(); onState(m.state); }
     });
     conn.on('close', () => end(id ? 'host-lost' : 'timeout'));
     conn.on('error', () => end('timeout'));
   });
   peer.on('error', e => { if (!id) end(e.type); });
-  return { input(v) { dir = cleanInput(v); }, stop };
+  return {
+    isHost: false,
+    input(v) { dir = cleanInput(v); },
+    dash() { if (id && conn.open) { conn.send({ t: 'input', ...dir }); conn.send({ t: 'dash' }); } },
+    stop,
+  };
 }

@@ -1,22 +1,45 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:#14213d;color:#fff;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif}
+html,body{margin:0;height:100%;background:#0e2f4f;color:#fff;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif}
 #lobby{min-height:100%;max-width:360px;margin:auto;padding:32px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px}
 h1{margin:0;font-size:34px;text-align:center}
 .sub,.or,#msg{margin:0;text-align:center;color:#c3cbe0}
 #msg{min-height:3em;color:#ffd166}
 label{display:block;font-size:14px;color:#c3cbe0}
-input{display:block;width:100%;margin-top:4px;padding:12px;font:inherit;font-size:18px;border:0;border-radius:10px;background:#fff;color:#14213d}
+input{display:block;width:100%;margin-top:4px;padding:12px;font:inherit;font-size:18px;border:0;border-radius:10px;background:#fff;color:#0e2f4f}
 #code{text-transform:uppercase;letter-spacing:.2em}
 button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:14px;background:#33476f;color:#fff;cursor:pointer}
 button:disabled{opacity:.5}
 #lobby button{width:100%;font-size:18px}
 #joinForm{display:grid;gap:14px}
-.primary{background:#ffd166;color:#14213d}
+.primary{background:#ffd166;color:#0e2f4f}
 #game{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #cv{position:absolute;inset:0;width:100%;height:100%}
-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#14213dd9;font-size:14px}
+header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#0e2f4fd9;font-size:14px}
 header b{font-size:18px;letter-spacing:.1em}
 #count{flex:1}
 header button{padding:8px 14px;min-height:40px}
-#hint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;margin:0;pointer-events:none;color:#c3cbe0;font-size:14px}
+#hint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);margin:0;padding:6px 16px;border-radius:99px;background:#0e2f4fd9;text-align:center;pointer-events:none;font-size:15px;font-weight:700}
+#hint:empty{display:none}
+@media(pointer:coarse){#hint{bottom:calc(140px + env(safe-area-inset-bottom));border-radius:14px}}
+#bar{position:absolute;left:20px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+#start{font-size:20px;padding:16px 28px}
+#cpuBox{display:flex;align-items:center;gap:8px;color:#fff;min-height:36px}
+#cpu{width:22px;height:22px;margin:0;padding:0}
+#dash{position:absolute;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:92px;height:92px;padding:0;border-radius:50%;background:#f2545b;box-shadow:0 5px 0 #a92f3c;touch-action:none}
+#dash.used{background:#a8747c}
+@media(pointer:fine){#dash{display:none}}
+#settings{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:18px;padding:22px;background:#fff;color:#0e2f4f}
+#settings::backdrop{background:#0e2f4f99}
+#settings h2,#settings h3{margin:0 0 12px}
+#settings h3{margin-top:18px;font-size:17px}
+#settings .row{display:grid;grid-template-columns:7em 1fr 3.5em;align-items:center;gap:10px;min-height:44px;color:inherit;font-size:16px}
+#settings .row input{margin:0;padding:0;accent-color:#1d74b0}
+#settings input[type=checkbox]{width:26px;height:26px}
+#settings output{text-align:right}
+#keys div{display:grid;grid-template-columns:7em 1fr 1fr;gap:10px;align-items:center;margin-bottom:8px}
+#keys button{padding:10px;background:#e3eef6;color:#0e2f4f}
+#keys button.on{background:#ffd166}
+#keyMsg{min-height:1.5em;margin:4px 0;font-size:14px}
+.foot{display:flex;gap:10px;justify-content:flex-end}
+:focus-visible{outline:3px solid #ffb627;outline-offset:2px}

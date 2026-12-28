@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>マルチゲーム（試作）</title>
+<title>つるつる押し合い島</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="lobby">
-  <h1>マルチゲーム</h1>
-  <p class="sub">部屋をつくって、みんなで集まろう</p>
+  <h1>つるつる<br>押し合い島</h1>
+  <p class="sub">氷の上で押し合って、最後まで残ったら勝ち（最大4人）</p>
   <label>なまえ<input id="name" maxlength="8" autocomplete="off" placeholder="プレイヤー"></label>
   <button id="create" class="primary">部屋をつくる</button>
   <div class="or">または</div>
@@ -19,6 +19,7 @@
     <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label>
     <button id="join">部屋に入る</button>
   </form>
+  <button id="gear">設定</button>
   <p id="msg" role="status"></p>
 </main>
 <div id="game" hidden>
@@ -26,12 +27,29 @@
   <header>
     <span>部屋 <b id="roomCode"></b></span>
     <span id="count"></span>
+    <button id="gear2">設定</button>
     <button id="share">招待</button>
     <button id="leave">出る</button>
   </header>
-  <p id="hint">画面を押さえて、動きたい方へずらす</p>
+  <p id="hint"></p>
+  <div id="bar">
+    <button id="start" class="primary" hidden>はじめる</button>
+    <label id="cpuBox" hidden><input type="checkbox" id="cpu" checked>足りない分はCPU</label>
+  </div>
+  <button id="dash">ダッシュ</button>
 </div>
+<dialog id="settings" aria-labelledby="setTitle">
+  <h2 id="setTitle">設定</h2>
+  <label class="row">画面の明るさ<input type="range" id="bright" min="50" max="150" step="5"><output id="brightVal"></output></label>
+  <label class="row">音楽<input type="range" id="bgm" min="0" max="100" step="5"><output id="bgmVal"></output></label>
+  <label class="row">効果音<input type="range" id="se" min="0" max="100" step="5"><output id="seVal"></output></label>
+  <label class="row">画面の揺れ<input type="checkbox" id="shake"></label>
+  <h3>キーボード</h3>
+  <div id="keys"></div>
+  <p id="keyMsg" role="status"></p>
+  <div class="foot"><button id="resetKeys" type="button">キーを最初に戻す</button><button id="closeSettings" type="button" class="primary">とじる</button></div>
+</dialog>
 <script src="vendor/peerjs.min.js"></script>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=2"></script>
 </body>
 </html>
