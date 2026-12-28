@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>マルチゲーム（試作）</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="lobby">
+  <h1>マルチゲーム</h1>
+  <p class="sub">部屋をつくって、みんなで集まろう</p>
+  <label>なまえ<input id="name" maxlength="8" autocomplete="off" placeholder="プレイヤー"></label>
+  <button id="create" class="primary">部屋をつくる</button>
+  <div class="or">または</div>
+  <form id="joinForm">
+    <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label>
+    <button id="join">部屋に入る</button>
+  </form>
+  <p id="msg" role="status"></p>
+</main>
+<div id="game" hidden>
+  <canvas id="cv"></canvas>
+  <header>
+    <span>部屋 <b id="roomCode"></b></span>
+    <span id="count"></span>
+    <button id="share">招待</button>
+    <button id="leave">出る</button>
+  </header>
+  <p id="hint">画面を押さえて、動きたい方へずらす</p>
+</div>
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

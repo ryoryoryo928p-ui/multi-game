@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#14213d;color:#fff;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif}
+#lobby{min-height:100%;max-width:360px;margin:auto;padding:32px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+h1{margin:0;font-size:34px;text-align:center}
+.sub,.or,#msg{margin:0;text-align:center;color:#c3cbe0}
+#msg{min-height:3em;color:#ffd166}
+label{display:block;font-size:14px;color:#c3cbe0}
+input{display:block;width:100%;margin-top:4px;padding:12px;font:inherit;font-size:18px;border:0;border-radius:10px;background:#fff;color:#14213d}
+#code{text-transform:uppercase;letter-spacing:.2em}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:14px;background:#33476f;color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+#lobby button{width:100%;font-size:18px}
+#joinForm{display:grid;gap:14px}
+.primary{background:#ffd166;color:#14213d}
+#game{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#14213dd9;font-size:14px}
+header b{font-size:18px;letter-spacing:.1em}
+#count{flex:1}
+header button{padding:8px 14px;min-height:40px}
+#hint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;margin:0;pointer-events:none;color:#c3cbe0;font-size:14px}
